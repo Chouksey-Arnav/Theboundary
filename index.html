@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>The Boundary Program</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,700;0,9..144,900;1,9..144,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --green:#0a3622;
+    --green-mid:#1a5c3a;
+    --green-light:#2d8a57;
+    --cream:#f5f0e8;
+    --cream-dark:#ede7d8;
+    --red:#c8362a;
+    --gold:#c9a84c;
+    --white:#fff;
+    --text-dark:#0a1a0f;
+  }
+  html{scroll-behavior:smooth}
+  body{background:var(--cream);color:var(--text-dark);font-family:'DM Sans',sans-serif;font-weight:300;overflow-x:hidden}
+
+  /* NAV */
+  nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:20px 60px;background:rgba(245,240,232,0.92);backdrop-filter:blur(12px);border-bottom:1px solid rgba(10,54,34,0.1)}
+  .nav-logo{font-family:'Fraunces',serif;font-weight:900;font-size:18px;color:var(--green);letter-spacing:-0.02em}
+  .nav-logo span{color:var(--red)}
+  .nav-links{display:flex;gap:36px;list-style:none}
+  .nav-links a{font-size:13px;font-weight:500;color:var(--green);text-decoration:none;letter-spacing:0.06em;text-transform:uppercase;opacity:0.7;transition:opacity .2s}
+  .nav-links a:hover{opacity:1}
+  .nav-cta{background:var(--green);color:var(--cream);font-size:13px;font-weight:500;padding:10px 24px;border-radius:40px;text-decoration:none;letter-spacing:0.04em;transition:background .2s}
+  .nav-cta:hover{background:var(--green-mid)}
+
+  /* HERO */
+  .hero{min-height:100vh;display:grid;grid-template-columns:1fr 1fr;position:relative;overflow:hidden;padding-top:80px}
+  .hero-left{display:flex;flex-direction:column;justify-content:center;padding:80px 60px 80px 60px}
+  .hero-eyebrow{font-size:11px;font-weight:500;letter-spacing:0.2em;text-transform:uppercase;color:var(--green-light);margin-bottom:24px;display:flex;align-items:center;gap:10px}
+  .hero-eyebrow::before{content:'';display:block;width:32px;height:1px;background:var(--green-light)}
+  .hero-headline{font-family:'Fraunces',serif;font-weight:900;font-size:clamp(56px,6vw,88px);line-height:0.93;letter-spacing:-0.03em;color:var(--green);margin-bottom:32px}
+  .hero-headline em{font-style:italic;font-weight:300;color:var(--red)}
+  .hero-sub{font-size:17px;line-height:1.65;color:var(--green);opacity:0.7;max-width:420px;margin-bottom:44px}
+  .hero-actions{display:flex;gap:14px;flex-wrap:wrap}
+  .btn-primary{background:var(--green);color:var(--cream);padding:16px 36px;border-radius:40px;font-size:14px;font-weight:500;text-decoration:none;letter-spacing:0.04em;transition:transform .18s,background .18s;display:inline-block}
+  .btn-primary:hover{background:var(--green-mid);transform:translateY(-2px)}
+  .btn-outline{border:1.5px solid var(--green);color:var(--green);padding:15px 34px;border-radius:40px;font-size:14px;font-weight:500;text-decoration:none;letter-spacing:0.04em;transition:transform .18s,background .18s;display:inline-block}
+  .btn-outline:hover{background:var(--green);color:var(--cream);transform:translateY(-2px)}
+  .hero-right{background:var(--green);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+  .hero-pattern{position:absolute;inset:0;opacity:0.06}
+  .cricket-graphic{position:relative;z-index:2;text-align:center;padding:60px 40px}
+  .big-stat{font-family:'Fraunces',serif;font-weight:900;font-size:clamp(80px,10vw,140px);color:var(--cream);line-height:1;letter-spacing:-0.04em}
+  .stat-label{font-size:13px;font-weight:500;letter-spacing:0.14em;text-transform:uppercase;color:var(--cream);opacity:0.6;margin-top:8px}
+  .stat-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:40px;width:100%;max-width:340px}
+  .stat-card{background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12);border-radius:12px;padding:18px 16px}
+  .stat-card-num{font-family:'Fraunces',serif;font-weight:700;font-size:32px;color:var(--cream);line-height:1}
+  .stat-card-label{font-size:11px;color:var(--cream);opacity:0.55;margin-top:4px;letter-spacing:0.05em}
+
+  /* MARQUEE */
+  .marquee-wrap{background:var(--green-light);padding:14px 0;overflow:hidden}
+  .marquee-track{display:flex;gap:48px;white-space:nowrap;animation:marquee 22s linear infinite}
+  .marquee-track span{font-size:12px;font-weight:500;letter-spacing:0.14em;text-transform:uppercase;color:var(--cream);opacity:0.9}
+  .marquee-track .dot{color:var(--gold);font-size:18px;line-height:1;vertical-align:middle}
+  @keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+  /* SECTION SHARED */
+  section{padding:100px 60px}
+  .section-eyebrow{font-size:11px;font-weight:500;letter-spacing:0.2em;text-transform:uppercase;color:var(--green-light);margin-bottom:16px;display:flex;align-items:center;gap:10px}
+  .section-eyebrow::before{content:'';display:block;width:28px;height:1px;background:var(--green-light)}
+  .section-title{font-family:'Fraunces',serif;font-weight:900;font-size:clamp(38px,4.5vw,60px);line-height:1.0;letter-spacing:-0.025em;color:var(--green);margin-bottom:20px}
+  .section-title em{font-style:italic;font-weight:300;color:var(--red)}
+
+  /* ABOUT */
+  .about{background:var(--white)}
+  .about-grid{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center}
+  .about-body{font-size:16px;line-height:1.75;color:var(--text-dark);opacity:0.75;max-width:500px}
+  .about-body p+p{margin-top:16px}
+  .pull-quote{border-left:3px solid var(--red);padding:20px 28px;background:var(--cream);border-radius:0 12px 12px 0;margin-top:40px}
+  .pull-quote p{font-family:'Fraunces',serif;font-style:italic;font-weight:400;font-size:20px;line-height:1.5;color:var(--green)}
+  .about-visual{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .about-tile{border-radius:16px;padding:28px 24px;display:flex;flex-direction:column;gap:8px}
+  .about-tile.green{background:var(--green);color:var(--cream)}
+  .about-tile.cream{background:var(--cream-dark);color:var(--green)}
+  .about-tile.red{background:var(--red);color:var(--cream)}
+  .about-tile.outline{border:1.5px solid var(--green);color:var(--green)}
+  .tile-num{font-family:'Fraunces',serif;font-weight:900;font-size:48px;line-height:1;letter-spacing:-0.03em}
+  .tile-label{font-size:12px;font-weight:500;letter-spacing:0.06em;opacity:0.75}
+
+  /* MODULES */
+  .modules{background:var(--green)}
+  .modules .section-eyebrow{color:rgba(245,240,232,0.5)}
+  .modules .section-eyebrow::before{background:rgba(245,240,232,0.4)}
+  .modules .section-title{color:var(--cream)}
+  .modules .section-title em{color:var(--gold)}
+  .modules-intro{font-size:16px;color:var(--cream);opacity:0.6;max-width:520px;line-height:1.7;margin-bottom:60px}
+  .modules-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .module-card{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:28px 24px;transition:background .2s,border-color .2s;cursor:default}
+  .module-card:hover{background:rgba(255,255,255,0.1);border-color:rgba(255,255,255,0.2)}
+  .module-number{font-family:'Fraunces',serif;font-weight:900;font-size:13px;color:var(--gold);letter-spacing:0.08em;margin-bottom:16px}
+  .module-title{font-family:'Fraunces',serif;font-weight:700;font-size:20px;color:var(--cream);line-height:1.2;margin-bottom:12px}
+  .module-cricket{font-size:12px;font-weight:500;letter-spacing:0.06em;text-transform:uppercase;color:var(--gold);opacity:0.85;margin-bottom:10px}
+  .module-desc{font-size:13px;line-height:1.65;color:var(--cream);opacity:0.6}
+  .module-tag{display:inline-block;margin-top:16px;background:rgba(201,168,76,0.15);border:1px solid rgba(201,168,76,0.3);color:var(--gold);font-size:11px;font-weight:500;letter-spacing:0.06em;padding:4px 12px;border-radius:20px}
+
+  /* HOW IT WORKS */
+  .how{background:var(--cream-dark)}
+  .how-grid{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:start}
+  .steps{display:flex;flex-direction:column;gap:0}
+  .step{display:grid;grid-template-columns:48px 1fr;gap:20px;padding:28px 0;border-bottom:1px solid rgba(10,54,34,0.1);cursor:pointer;transition:padding .2s}
+  .step:first-child{border-top:1px solid rgba(10,54,34,0.1)}
+  .step-num{font-family:'Fraunces',serif;font-weight:900;font-size:32px;color:var(--green);opacity:0.25;line-height:1;transition:opacity .2s;padding-top:2px}
+  .step.active .step-num{opacity:1;color:var(--red)}
+  .step-title{font-family:'Fraunces',serif;font-weight:700;font-size:20px;color:var(--green);margin-bottom:8px;line-height:1.2}
+  .step-body{font-size:14px;line-height:1.7;color:var(--text-dark);opacity:0;max-height:0;overflow:hidden;transition:opacity .3s,max-height .3s}
+  .step.active .step-body{opacity:0.7;max-height:200px}
+  .how-visual{background:var(--green);border-radius:24px;padding:48px 40px;position:sticky;top:100px}
+  .how-visual-label{font-size:11px;font-weight:500;letter-spacing:0.16em;text-transform:uppercase;color:var(--cream);opacity:0.45;margin-bottom:24px}
+  .how-big-text{font-family:'Fraunces',serif;font-weight:900;font-size:56px;color:var(--cream);line-height:1;letter-spacing:-0.03em;margin-bottom:8px}
+  .how-sub{font-size:14px;color:var(--cream);opacity:0.55;line-height:1.6;margin-bottom:40px}
+  .cricket-facts{display:flex;flex-direction:column;gap:12px}
+  .fact{display:flex;gap:14px;align-items:flex-start;background:rgba(255,255,255,0.06);border-radius:10px;padding:14px 16px}
+  .fact-icon{font-size:18px;flex-shrink:0;margin-top:1px}
+  .fact-text{font-size:13px;color:var(--cream);opacity:0.65;line-height:1.5}
+  .fact-text strong{opacity:1;font-weight:500;color:var(--cream)}
+
+  /* IMPACT */
+  .impact{background:var(--white)}
+  .impact-grid{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:16px;margin-top:60px}
+  .impact-card{border:1px solid rgba(10,54,34,0.12);border-radius:16px;padding:28px 24px}
+  .impact-num{font-family:'Fraunces',serif;font-weight:900;font-size:52px;line-height:1;color:var(--green);letter-spacing:-0.03em;margin-bottom:6px}
+  .impact-label{font-size:13px;color:var(--text-dark);opacity:0.6;line-height:1.5}
+  .impact-statement{margin-top:60px;display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+  .impact-statement p{font-size:17px;line-height:1.75;color:var(--text-dark);opacity:0.72}
+  .impact-statement p+p{margin-top:14px}
+  .quote-block{background:var(--green);border-radius:20px;padding:36px;color:var(--cream)}
+  .quote-text{font-family:'Fraunces',serif;font-style:italic;font-weight:400;font-size:22px;line-height:1.45;margin-bottom:20px}
+  .quote-credit{font-size:12px;font-weight:500;letter-spacing:0.08em;opacity:0.5;text-transform:uppercase}
+
+  /* REGISTER */
+  .register{background:var(--green)}
+  .register-inner{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:start}
+  .register .section-eyebrow{color:rgba(245,240,232,0.5)}
+  .register .section-eyebrow::before{background:rgba(245,240,232,0.4)}
+  .register .section-title{color:var(--cream)}
+  .register .section-title em{color:var(--gold)}
+  .register-body{font-size:15px;color:var(--cream);opacity:0.6;line-height:1.75;margin-bottom:32px}
+  .form-wrap{background:var(--cream);border-radius:20px;padding:36px}
+  .form-title{font-family:'Fraunces',serif;font-weight:700;font-size:24px;color:var(--green);margin-bottom:28px}
+  .form-group{margin-bottom:18px}
+  .form-group label{display:block;font-size:12px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;color:var(--green);opacity:0.7;margin-bottom:8px}
+  .form-group input,.form-group select,.form-group textarea{width:100%;padding:13px 16px;border:1.5px solid rgba(10,54,34,0.2);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--text-dark);background:var(--white);outline:none;transition:border-color .2s}
+  .form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--green)}
+  .form-group textarea{resize:vertical;min-height:90px}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .form-submit{width:100%;background:var(--green);color:var(--cream);border:none;padding:16px;border-radius:40px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;letter-spacing:0.04em;cursor:pointer;transition:background .2s,transform .18s;margin-top:8px}
+  .form-submit:hover{background:var(--green-mid);transform:translateY(-2px)}
+  .form-note{font-size:11px;color:var(--green);opacity:0.5;text-align:center;margin-top:12px}
+  .success-msg{display:none;text-align:center;padding:32px 20px}
+  .success-msg h3{font-family:'Fraunces',serif;font-size:26px;color:var(--green);margin-bottom:10px}
+  .success-msg p{font-size:14px;color:var(--green);opacity:0.65}
+
+  /* FOOTER */
+  footer{background:var(--text-dark);padding:48px 60px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px}
+  .footer-logo{font-family:'Fraunces',serif;font-weight:900;font-size:22px;color:var(--cream)}
+  .footer-logo span{color:var(--red)}
+  .footer-tagline{font-size:12px;color:var(--cream);opacity:0.35;margin-top:6px;letter-spacing:0.06em}
+  .footer-links{display:flex;gap:28px}
+  .footer-links a{font-size:12px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;color:var(--cream);opacity:0.45;text-decoration:none;transition:opacity .2s}
+  .footer-links a:hover{opacity:0.85}
+  .footer-copy{font-size:11px;color:var(--cream);opacity:0.25}
+
+  /* ANIMATIONS */
+  .fade-up{opacity:0;transform:translateY(30px);transition:opacity .6s ease,transform .6s ease}
+  .fade-up.visible{opacity:1;transform:translateY(0)}
+
+  @media(max-width:900px){
+    nav{padding:16px 24px}.nav-links{display:none}
+    .hero{grid-template-columns:1fr;min-height:auto}
+    .hero-left{padding:100px 24px 40px}
+    .hero-right{min-height:280px;padding:40px 24px}
+    section{padding:72px 24px}
+    .about-grid,.how-grid,.register-inner,.impact-statement{grid-template-columns:1fr;gap:40px}
+    .modules-grid{grid-template-columns:1fr 1fr}
+    .impact-grid{grid-template-columns:1fr 1fr}
+    footer{flex-direction:column;padding:36px 24px;text-align:center}
+    .footer-links{flex-wrap:wrap;justify-content:center}
+    .how-visual{position:static}
+    .stat-cards{max-width:100%}
+    .about-visual{grid-template-columns:1fr 1fr}
+  }
+  @media(max-width:600px){
+    .modules-grid,.impact-grid,.form-row{grid-template-columns:1fr}
+    .hero-headline{font-size:clamp(44px,11vw,64px)}
+    .about-visual{grid-template-columns:1fr 1fr}
+    .hero-actions{flex-direction:column;align-items:flex-start}
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">The Boundary<span>.</span></div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#modules">Curriculum</a></li>
+    <li><a href="#how">How It Works</a></li>
+    <li><a href="#impact">Impact</a></li>
+  </ul>
+  <a href="#register" class="nav-cta">Join the Program</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero" style="padding:0">
+  <div class="hero-left fade-up visible">
+    <div class="hero-eyebrow">STEM Through Cricket</div>
+    <h1 class="hero-headline">Where the<br><em>pitch meets</em><br>the future.</h1>
+    <p class="hero-sub">The Boundary Program uses cricket — the world's second-most-watched sport — to teach real STEM and AI skills to youth who already love the game.</p>
+    <div class="hero-actions">
+      <a href="#register" class="btn-primary">Apply for free</a>
+      <a href="#modules" class="btn-outline">See the curriculum</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <svg class="hero-pattern" viewBox="0 0 400 600" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" width="100%" height="100%" style="position:absolute;inset:0">
+      <defs>
+        <pattern id="grid" x="0" y="0" width="50" height="50" patternUnits="userSpaceOnUse">
+          <path d="M 50 0 L 0 0 0 50" fill="none" stroke="white" stroke-width="0.8"/>
+        </pattern>
+      </defs>
+      <rect width="400" height="600" fill="url(#grid)"/>
+    </svg>
+    <div class="cricket-graphic">
+      <div class="big-stat">2nd</div>
+      <div class="stat-label">Most watched sport on Earth</div>
+      <div class="stat-cards">
+        <div class="stat-card">
+          <div class="stat-card-num">100%</div>
+          <div class="stat-card-label">Free for students</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-num">6</div>
+          <div class="stat-card-label">STEM modules</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-num">DRS</div>
+          <div class="stat-card-label">Is machine learning</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-num">US+</div>
+          <div class="stat-card-label">Growing fast</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <span>Physics</span><span class="dot">·</span>
+    <span>Data Science</span><span class="dot">·</span>
+    <span>Machine Learning</span><span class="dot">·</span>
+    <span>Statistics</span><span class="dot">·</span>
+    <span>Biomechanics</span><span class="dot">·</span>
+    <span>Mathematical Modeling</span><span class="dot">·</span>
+    <span>Cricket</span><span class="dot">·</span>
+    <span>Artificial Intelligence</span><span class="dot">·</span>
+    <span>Physics</span><span class="dot">·</span>
+    <span>Data Science</span><span class="dot">·</span>
+    <span>Machine Learning</span><span class="dot">·</span>
+    <span>Statistics</span><span class="dot">·</span>
+    <span>Biomechanics</span><span class="dot">·</span>
+    <span>Mathematical Modeling</span><span class="dot">·</span>
+    <span>Cricket</span><span class="dot">·</span>
+    <span>Artificial Intelligence</span><span class="dot">·</span>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <div class="about-grid">
+    <div class="fade-up">
+      <div class="section-eyebrow">Our Mission</div>
+      <h2 class="section-title">Cricket is already <em>teaching</em> STEM. We just make it visible.</h2>
+      <div class="about-body">
+        <p>Every time a leg-spinner grips the ball, they're applying angular momentum and gyroscopic force. Every batting average is a real statistics problem. The Duckworth-Lewis-Stern rain rule is applied mathematical modeling. The Decision Review System — the ball-tracking AI used in international matches — is machine learning running live on a cricket field.</p>
+        <p>The Boundary Program is a free afterschool and weekend initiative that turns these connections into structured lessons. We don't bring cricket into the classroom as a gimmick. We show students that the sport they already love has been doing serious science all along.</p>
+      </div>
+      <div class="pull-quote">
+        <p>"Cricket doesn't just build character. With the right lens, it builds scientists, statisticians, and AI engineers."</p>
+      </div>
+    </div>
+    <div class="about-visual fade-up">
+      <div class="about-tile green">
+        <div class="tile-num">2B+</div>
+        <div class="tile-label">Cricket fans globally — the culture hook is real</div>
+      </div>
+      <div class="about-tile cream">
+        <div class="tile-num" style="color:var(--green)">$0</div>
+        <div class="tile-label">Cost to every student in our program</div>
+      </div>
+      <div class="about-tile outline">
+        <div class="tile-num">K-12</div>
+        <div class="tile-label">Curriculum designed for grades 6–10</div>
+      </div>
+      <div class="about-tile red">
+        <div class="tile-num">6</div>
+        <div class="tile-label">Core STEM modules connecting the sport to science</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MODULES -->
+<section class="modules" id="modules">
+  <div class="section-eyebrow">The Curriculum</div>
+  <h2 class="section-title">Six modules. Six <em>real</em> STEM concepts.</h2>
+  <p class="modules-intro">Each module is built around one cricket scenario that unlocks one STEM discipline. Students leave with both field knowledge and genuine academic understanding — not surface-level analogies.</p>
+  <div class="modules-grid">
+
+    <div class="module-card fade-up">
+      <div class="module-number">MODULE 01</div>
+      <div class="module-cricket">Spin Bowling</div>
+      <div class="module-title">Angular Momentum & Flight Physics</div>
+      <div class="module-desc">When a leg-spinner grips the ball and whips their wrist, they're generating angular momentum and gyroscopic stability. We use slow-motion cricket footage to teach rotational mechanics, air resistance, and how spin creates a curved flight path through the Magnus Effect.</div>
+      <span class="module-tag">Physics</span>
+    </div>
+
+    <div class="module-card fade-up">
+      <div class="module-number">MODULE 02</div>
+      <div class="module-cricket">Batting Averages & Economy Rates</div>
+      <div class="module-title">Statistics & Data Literacy</div>
+      <div class="module-desc">Batting averages, strike rates, bowling economy, and net run rate are all real statistical measures. Students analyze actual player data, learn mean, median, distribution, and what it means to compare across conditions — the exact skills used in data science careers.</div>
+      <span class="module-tag">Statistics</span>
+    </div>
+
+    <div class="module-card fade-up">
+      <div class="module-number">MODULE 03</div>
+      <div class="module-cricket">The Decision Review System</div>
+      <div class="module-title">Machine Learning in Live Sport</div>
+      <div class="module-desc">DRS uses infrared thermography, acoustic sensors (Snickometer), and predictive ball-tracking AI — all simultaneously — to review decisions in seconds. Students learn how each technology works and why it's a perfect real-world example of machine learning in action.</div>
+      <span class="module-tag">AI / Machine Learning</span>
+    </div>
+
+    <div class="module-card fade-up">
+      <div class="module-number">MODULE 04</div>
+      <div class="module-cricket">Duckworth-Lewis-Stern Method</div>
+      <div class="module-title">Mathematical Modeling</div>
+      <div class="module-desc">The DLS rain rule recalculates match targets using a mathematical model based on exponential decay functions and resource allocation theory. Students work through simplified versions, learning how real-world equations are built and what a "model" actually is in the scientific sense.</div>
+      <span class="module-tag">Applied Mathematics</span>
+    </div>
+
+    <div class="module-card fade-up">
+      <div class="module-number">MODULE 05</div>
+      <div class="module-cricket">Fielding Placement & Strategy</div>
+      <div class="module-title">Probability & Game Theory</div>
+      <div class="module-desc">A captain placing fielders is solving a probability optimization problem in real time — anticipating likely shot directions and maximizing the chance of taking a wicket. Students use heatmaps and probability matrices to analyze fielding decisions, learning combinatorics and expected value.</div>
+      <span class="module-tag">Probability & Game Theory</span>
+    </div>
+
+    <div class="module-card fade-up">
+      <div class="module-number">MODULE 06</div>
+      <div class="module-cricket">Bowling Action Analysis</div>
+      <div class="module-title">Biomechanics & Computer Vision</div>
+      <div class="module-desc">Students analyze bowling videos using free AI pose-estimation tools (Google's MediaPipe) to map joint angles, force vectors, and biomechanical efficiency. They learn how sports scientists assess injury risk and optimize technique — and get hands-on time with actual AI tools.</div>
+      <span class="module-tag">Biomechanics + AI</span>
+    </div>
+
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how" id="how">
+  <div class="section-eyebrow">The Program</div>
+  <h2 class="section-title">How the program <em>works</em></h2>
+  <div class="how-grid" style="margin-top:48px">
+    <div class="steps">
+      <div class="step active" onclick="toggleStep(this)">
+        <div class="step-num">01</div>
+        <div>
+          <div class="step-title">Apply — it's free, always</div>
+          <div class="step-body">Any student in grades 6–10 who plays cricket or has an interest in it can apply. There are no fees, no prerequisites, and no academic requirements. We specifically welcome students from South Asian, Caribbean, and diaspora communities where cricket is already part of daily life.</div>
+        </div>
+      </div>
+      <div class="step" onclick="toggleStep(this)">
+        <div class="step-num">02</div>
+        <div>
+          <div class="step-title">Weekly sessions at your cricket club</div>
+          <div class="step-body">Sessions run on weekends at partnered local cricket clubs, so there's no commute to an unfamiliar location. Each 90-minute session covers one module — half the time is on-field cricket, half is structured STEM learning using cricket as the context. No classroom required.</div>
+        </div>
+      </div>
+      <div class="step" onclick="toggleStep(this)">
+        <div class="step-num">03</div>
+        <div>
+          <div class="step-title">Hands-on, not theoretical</div>
+          <div class="step-body">Every module has a hands-on component. Students run actual data analyses on real match data, use real AI tools to analyze bowling footage, and work through actual cricket scenarios as mathematical problems. The concept always comes after the experience, not before it.</div>
+        </div>
+      </div>
+      <div class="step" onclick="toggleStep(this)">
+        <div class="step-num">04</div>
+        <div>
+          <div class="step-title">Completion project & certificate</div>
+          <div class="step-body">Every student who completes all six modules works on a final project — their own original data analysis of a cricket match or player, built using skills from every module. They present it to the group, receive a formal completion certificate, and walk away with a real portfolio piece.</div>
+        </div>
+      </div>
+    </div>
+    <div class="how-visual">
+      <div class="how-visual-label">Why cricket works for this</div>
+      <div class="how-big-text">1.6B</div>
+      <div class="how-sub">cricket fans in South Asia alone — many of them in American diaspora communities underserved by existing STEM programs.</div>
+      <div class="cricket-facts">
+        <div class="fact">
+          <div class="fact-icon">&#9670;</div>
+          <div class="fact-text"><strong>DRS uses 5 separate technologies</strong> simultaneously, including infrared cameras, acoustic sensors, and predictive AI. It's a live ML system on a cricket field.</div>
+        </div>
+        <div class="fact">
+          <div class="fact-icon">&#9670;</div>
+          <div class="fact-text"><strong>The Magnus Effect</strong> — the physics that makes a spinning ball curve — is the same principle that makes fighter jets maneuver. It's taught here through leg-spin.</div>
+        </div>
+        <div class="fact">
+          <div class="fact-icon">&#9670;</div>
+          <div class="fact-text"><strong>Cricket was one of the first sports</strong> to adopt advanced statistical analysis, decades before moneyball made it famous in baseball. The data tradition is deep.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- IMPACT -->
+<section class="impact" id="impact">
+  <div class="section-eyebrow">Why It Matters</div>
+  <h2 class="section-title">The gap we're <em>closing</em></h2>
+  <div class="impact-grid">
+    <div class="impact-card fade-up">
+      <div class="impact-num">57%</div>
+      <div class="impact-label">Drop in STEM engagement between 6th and 10th grade for students without culturally relevant curriculum</div>
+    </div>
+    <div class="impact-card fade-up">
+      <div class="impact-num">0</div>
+      <div class="impact-label">Existing STEM education programs in the US that use cricket as their primary learning framework</div>
+    </div>
+    <div class="impact-card fade-up">
+      <div class="impact-num">2nd</div>
+      <div class="impact-label">Cricket is the 2nd most-watched sport on Earth — yet absent from nearly every STEM outreach program</div>
+    </div>
+    <div class="impact-card fade-up">
+      <div class="impact-num">Free</div>
+      <div class="impact-label">Every session, every module, every certificate — accessible to every student regardless of income</div>
+    </div>
+  </div>
+  <div class="impact-statement fade-up">
+    <div>
+      <p>The students we're trying to reach aren't disengaged from learning — they're disengaged from learning that doesn't see them. When a 7th grader from a Bangladeshi or Trinidadian family realizes that the DRS system they've been watching on TV is machine learning, something clicks that no textbook ever triggered.</p>
+      <p>That click is what The Boundary Program is built around. Not STEM for its own sake. STEM through a cultural lens that already has their full attention.</p>
+    </div>
+    <div class="quote-block">
+      <div class="quote-text">"The sport they already love has been doing serious science all along. We just show them where to look."</div>
+      <div class="quote-credit">— The Boundary Program</div>
+    </div>
+  </div>
+</section>
+
+<!-- REGISTER -->
+<section class="register" id="register">
+  <div class="register-inner">
+    <div class="fade-up">
+      <div class="section-eyebrow">Join Us</div>
+      <h2 class="section-title">Apply for the <em>next</em> cohort.</h2>
+      <p class="register-body">Applications are rolling and completely free. We welcome students in grades 6–10 who play or are interested in cricket. No academic prerequisites — just curiosity and a love for the game.</p>
+      <p class="register-body" style="margin-bottom:0">Sessions are held on weekends at partnered cricket clubs. We'll contact you with the schedule closest to your location after you apply.</p>
+      <div style="margin-top:40px;display:flex;flex-direction:column;gap:16px">
+        <div style="display:flex;gap:14px;align-items:flex-start">
+          <div style="width:20px;height:20px;border-radius:50%;background:var(--gold);flex-shrink:0;margin-top:2px"></div>
+          <p style="font-size:14px;color:var(--cream);opacity:0.65;line-height:1.6">100% free — no fees, ever</p>
+        </div>
+        <div style="display:flex;gap:14px;align-items:flex-start">
+          <div style="width:20px;height:20px;border-radius:50%;background:var(--gold);flex-shrink:0;margin-top:2px"></div>
+          <p style="font-size:14px;color:var(--cream);opacity:0.65;line-height:1.6">Grades 6–10, all skill levels welcome</p>
+        </div>
+        <div style="display:flex;gap:14px;align-items:flex-start">
+          <div style="width:20px;height:20px;border-radius:50%;background:var(--gold);flex-shrink:0;margin-top:2px"></div>
+          <p style="font-size:14px;color:var(--cream);opacity:0.65;line-height:1.6">Weekend sessions at your local cricket club</p>
+        </div>
+        <div style="display:flex;gap:14px;align-items:flex-start">
+          <div style="width:20px;height:20px;border-radius:50%;background:var(--gold);flex-shrink:0;margin-top:2px"></div>
+          <p style="font-size:14px;color:var(--cream);opacity:0.65;line-height:1.6">Certificate + portfolio project upon completion</p>
+        </div>
+      </div>
+    </div>
+    <div class="fade-up">
+      <div class="form-wrap">
+        <div class="form-title">Student Application</div>
+        <form id="apply-form">
+          <div class="form-row">
+            <div class="form-group">
+              <label>First name</label>
+              <input type="text" placeholder="Virat" required/>
+            </div>
+            <div class="form-group">
+              <label>Last name</label>
+              <input type="text" placeholder="Patel" required/>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Email address</label>
+            <input type="email" placeholder="you@example.com" required/>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Grade</label>
+              <select required>
+                <option value="">Select grade</option>
+                <option>6th</option><option>7th</option><option>8th</option><option>9th</option><option>10th</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>City / State</label>
+              <input type="text" placeholder="Apex, NC"/>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Do you currently play cricket?</label>
+            <select required>
+              <option value="">Select one</option>
+              <option>Yes — club or league</option>
+              <option>Yes — casual / backyard</option>
+              <option>No, but I want to learn</option>
+              <option>No, just interested in the STEM program</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>What excites you most about this program? (optional)</label>
+            <textarea placeholder="I'm really interested in how DRS technology works..."></textarea>
+          </div>
+          <button type="submit" class="form-submit">Submit Application</button>
+          <p class="form-note">No fees. No obligations. We'll follow up within 3 days.</p>
+        </form>
+        <div class="success-msg" id="success">
+          <div style="font-size:40px;margin-bottom:12px">&#10003;</div>
+          <h3>Application received!</h3>
+          <p>We'll be in touch within 3 days with session details for your area. Welcome to The Boundary Program.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div>
+    <div class="footer-logo">The Boundary<span>.</span></div>
+    <div class="footer-tagline">STEM Through Cricket · Free for All Students</div>
+  </div>
+  <div class="footer-links">
+    <a href="#about">About</a>
+    <a href="#modules">Curriculum</a>
+    <a href="#how">Program</a>
+    <a href="#impact">Impact</a>
+    <a href="#register">Apply</a>
+  </div>
+  <div class="footer-copy">© 2025 The Boundary Program. Built with purpose.</div>
+</footer>
+
+<script>
+  // Fade-in on scroll
+  const obs = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible')}})
+  },{threshold:0.1});
+  document.querySelectorAll('.fade-up').forEach(el=>obs.observe(el));
+
+  // Accordion steps
+  function toggleStep(el){
+    document.querySelectorAll('.step').forEach(s=>s.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  // Form submit
+  document.getElementById('apply-form').addEventListener('submit',function(e){
+    e.preventDefault();
+    this.style.display='none';
+    document.getElementById('success').style.display='block';
+  });
+</script>
+</body>
+</html>
